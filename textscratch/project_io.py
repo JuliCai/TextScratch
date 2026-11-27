@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import tempfile
 import zipfile
@@ -237,6 +238,29 @@ def write_target(
     copy_sounds(target, archive, sounds_dir)
 
 
+def repair_archived_signatures(project: dict, aliases: dict) -> None:
+    """Recover argument markers lost by older short-name exports."""
+    for target in project.get("targets", []):
+        names = aliases.get(target.get("name"), {})
+        fixes = {}
+        for alias, original in list(names.items()):
+            markers = re.findall(r"%[snb]", original)
+            if re.findall(r"%[snb]", alias) == markers:
+                continue
+            if not re.fullmatch(r"p[a-z0-9]+(?: %[snb])*", alias):
+                continue
+            corrected = " ".join([alias.split()[0], *markers])
+            fixes[alias] = corrected
+            names[corrected] = names.pop(alias)
+        if fixes:
+            for block in target.get("blocks", {}).values():
+                if isinstance(block, dict) and block.get("opcode") in ("procedures_call", "procedures_prototype"):
+                    mutation = block.get("mutation", {})
+                    code = mutation.get("proccode")
+                    if code in fixes:
+                        mutation["proccode"] = fixes[code]
+
+
 def convert_project(sb3_path: str, output_dir: str, clean: bool = True) -> None:
     if not os.path.exists(sb3_path):
         print(f"Error: {sb3_path} not found")
@@ -249,6 +273,12 @@ def convert_project(sb3_path: str, output_dir: str, clean: bool = True) -> None:
 
         with archive.open("project.json") as handle:
             project = json.load(handle)
+
+        if "textscratch-procedures.json" in archive.namelist():
+            project.setdefault("meta", {})["textscratchProcedureNames"] = json.loads(
+                archive.read("textscratch-procedures.json"))
+
+        repair_archived_signatures(project, project.get("meta", {}).get("textscratchProcedureNames", {}))
 
         if clean and os.path.exists(output_dir):
             shutil.rmtree(output_dir)
