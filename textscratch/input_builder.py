@@ -312,6 +312,17 @@ def build_input_value(
     if raw.startswith("(") and raw.endswith(")") and coerce_number(inner) is not None:
         return [1, [4, inner]]
 
+    # Extra grouping around a reporter is still an expression. Keep its final
+    # pair (which identifies the reporter), but unwrap redundant outer pairs
+    # before opcode matching can fall back to a literal string.
+    wrapped = strip_wrapping_parens(raw)
+    if wrapped != raw and strip_wrapping_parens(wrapped) != wrapped:
+        return build_input_value(
+            wrapped, input_name, broadcast_ids, allow_inline, procedure_defs,
+            local_vars, global_vars, local_lists, global_lists, procedure_args,
+            diag_ctx, line_number,
+        )
+
     # If this value is curly-wrapped, treat it as a custom-block argument reference.
     # This handles both in-scope args (with known IDs) and orphaned scripts (unknown IDs).
     is_curly_wrapped = raw_stripped.startswith("{") and raw_stripped.endswith("}")
