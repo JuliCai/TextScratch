@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Scratchblocks",
+  "scopeName": "source.scratchblocks",
+  "patterns": [
+    { "include": "#comments" },
+    {
+      "begin": "^\\s*(#include)\\b",
+      "beginCaptures": { "1": { "name": "keyword.control.import.scratchblocks" } },
+      "end": "$",
+      "patterns": [
+        { "include": "#comments" },
+        { "match": "\\S(?:.*?\\S)?(?=\\s+//|$)", "name": "string.unquoted.path.scratchblocks" }
+      ]
+    },
+    {
+      "begin": "^\\s*(define)\\s+",
+      "beginCaptures": { "1": { "name": "storage.type.function.scratchblocks" } },
+      "end": "$",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#directives" },
+        {
+          "begin": "\\(",
+          "end": "\\)|$",
+          "name": "variable.parameter.scratchblocks",
+          "beginCaptures": { "0": { "name": "punctuation.definition.parameters.begin.scratchblocks" } },
+          "endCaptures": { "0": { "name": "punctuation.definition.parameters.end.scratchblocks" } },
+          "patterns": [{ "include": "#escapes" }]
+        },
+        { "match": "[^\\s(<>#]+", "name": "entity.name.function.scratchblocks" },
+        { "begin": "<", "end": ">|$", "name": "variable.parameter.scratchblocks" }
+      ]
+    },
+    {
+      "begin": "^\\s*(when)\\b",
+      "beginCaptures": { "1": { "name": "keyword.control.event.scratchblocks" } },
+      "end": "$",
+      "contentName": "entity.name.tag.event.scratchblocks",
+      "patterns": [{ "include": "#expressions" }]
+    },
+    { "match": "^\\s*(if|else|end|repeat|forever|while|for each|all at once|wait until|repeat until|stop|broadcast(?: and wait)?|create clone of|delete this clone)\\b", "captures": { "1": { "name": "keyword.control.scratchblocks" } } },
+    { "include": "#expressions" },
+    { "match": "^\\s*[A-Za-z_][^\\[({<]*", "name": "support.function.block.scratchblocks" }
+  ],
+  "repository": {
+    "comments": {
+      "match": "(?<!\\S)//.*$",
+      "name": "comment.line.double-slash.scratchblocks"
+    },
+    "escapes": { "match": "\\\\.", "name": "constant.character.escape.scratchblocks" },
+    "directives": { "match": "#norefresh\\b", "name": "storage.modifier.norefresh.scratchblocks" },
+    "expressions": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#directives" },
+        { "include": "#escapes" },
+        {
+          "begin": "\\[",
+          "end": "\\]|$",
+          "name": "string.quoted.other.scratchblocks",
+          "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.scratchblocks" } },
+          "endCaptures": { "0": { "name": "punctuation.definition.string.end.scratchblocks" } },
+          "patterns": [
+            { "include": "#escapes" },
+            { "match": "(?<=\\[)[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?(?=\\])", "name": "constant.numeric.scratchblocks" },
+            { "match": "(?<=\\[)#[0-9a-fA-F]{6}(?=\\])", "name": "constant.other.color.scratchblocks" },
+            { "match": "\\s+v(?=\\])", "name": "punctuation.definition.dropdown.scratchblocks" }
+          ]
+        },
+        {
+          "begin": "\\{",
+          "end": "\\}|$",
+          "name": "variable.parameter.scratchblocks",
+          "patterns": [{ "include": "#escapes" }]
+        },
+        { "match": "\\b(?:and|or|not|mod|then)\\b|(?<=\\s)[+*/=<>-](?=\\s)", "name": "keyword.operator.scratchblocks" },
+        { "match": "#[0-9a-fA-F]{6}\\b", "name": "constant.other.color.scratchblocks" },
+        {
+          "begin": "\\(",
+          "end": "\\)|$",
+          "name": "meta.reporter.scratchblocks",
+          "contentName": "variable.other.reporter.scratchblocks",
+          "beginCaptures": { "0": { "name": "punctuation.section.parens.begin.scratchblocks" } },
+          "endCaptures": { "0": { "name": "punctuation.section.parens.end.scratchblocks" } },
+          "patterns": [{ "include": "#expressions" }]
+        },
+        {
+          "begin": "<(?=\\S|$)",
+          "end": "(?<!\\s)>|>(?!\\s)|$",
+          "name": "meta.boolean.scratchblocks",
+          "beginCaptures": { "0": { "name": "punctuation.section.boolean.begin.scratchblocks" } },
+          "endCaptures": { "0": { "name": "punctuation.section.boolean.end.scratchblocks" } },
+          "patterns": [{ "include": "#expressions" }]
+        }
+      ]
+    }
+  }
+}

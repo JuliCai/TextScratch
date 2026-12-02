@@ -20,6 +20,8 @@
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Scratchblocks Syntax](#scratchblocks-syntax)
+- [Multiple Source Files](#multiple-source-files)
+- [VS Code Highlighting](#vs-code-highlighting)
 - [Round-trip Preservation and Validation](#round-trip-preservation-and-validation)
 - [Using convert.py (CLI)](#using-convertpy-cli)
 - [Using manager.py](#using-managerpy)
@@ -121,6 +123,64 @@ python convert.py MyProject --to-sb3 --sb3-output hello_world.sb3
 Open `hello_world.sb3` in [Scratch](https://scratch.mit.edu/) and run your project!
 
 ---
+
+## Multiple Source Files
+
+Large sprites can keep their `code.scratchblocks` entry point and move related
+procedures or event stacks into an optional project-root `scripts/` folder:
+
+```text
+MyProject/
+├── scripts/
+│   ├── physics.scratchblocks
+│   └── coolness/yay/no.scratchblocks
+├── Stage/code.scratchblocks
+└── Sprites/Sprite1/code.scratchblocks
+```
+
+In any source file, put an include directive on its own line:
+
+```scratchblocks
+#include physics
+#include coolness/yay/no
+```
+
+Paths always start at this project's `scripts/` directory, even inside a deeply
+nested included file. The `.scratchblocks` suffix is implied; an explicit suffix
+also works. Paths may contain spaces, and both `/` and `\` separators work.
+Absolute paths, drive paths, parent traversal (`..`), and symbolic links or
+junctions that escape `scripts/` are rejected. The `scripts/` directory itself
+must resolve inside the project.
+
+The builder starts at each target's `code.scratchblocks`, collects files in
+depth-first first-discovery order, removes the directives, and concatenates each
+whole file once with a blank separator. The entry file comes first. Includes
+collect whole files; they do not insert a snippet at the directive's position.
+Only referenced files are loaded. Repeated includes and cycles are allowed.
+Deduplication restarts for every sprite and for the Stage, so a shared helper
+file is compiled independently into each target that includes it.
+
+Custom block definitions are registered across the assembled source before
+parsing calls, including forward and mutual references. Missing/invalid includes
+abort the build without replacing the output SB3. Parser diagnostics identify
+the original source file and line. Projects without includes need no changes.
+SB3 extraction still produces one flattened `code.scratchblocks` per target;
+an SB3 does not preserve your include structure. When calling `code_to_blocks`
+directly from Python, pass `project_root=...` if the source uses includes.
+
+## VS Code Highlighting
+
+The [Scratchblocks extension](editors/vscode/README.md) recognizes `.scratchblocks`
+files and highlights TextScratch syntax, including `#include`, `#norefresh`,
+procedure arguments, control flow, events, literals, and nested expressions.
+It also provides comment toggling, bracket matching, and control-block folding.
+Package and install it locally without publishing to the Marketplace:
+
+```sh
+cd editors/vscode
+npm exec --yes --package=@vscode/vsce -- vsce package --no-dependencies
+code --install-extension textscratch-scratchblocks-0.1.0.vsix
+```
 
 ## Scratchblocks Syntax
 

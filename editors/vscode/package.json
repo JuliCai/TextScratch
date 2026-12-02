@@ -1,0 +1,45 @@
+{
+  "name": "textscratch-scratchblocks",
+  "displayName": "TextScratch: Scratchblocks",
+  "description": "Scratchblocks syntax highlighting with TextScratch includes and custom block arguments.",
+  "version": "0.1.0",
+  "publisher": "JuliCai",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "keywords": ["scratch", "scratchblocks", "textscratch"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JuliCai/TextScratch.git",
+    "directory": "editors/vscode"
+  },
+  "contributes": {
+    "languages": [{
+      "id": "scratchblocks",
+      "aliases": ["Scratchblocks", "scratchblocks", "TextScratch"],
+      "extensions": [".scratchblocks"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "scratchblocks",
+      "scopeName": "source.scratchblocks",
+      "path": "./syntaxes/scratchblocks.tmLanguage.json"
+    }],
+    "configurationDefaults": {
+      "[scratchblocks]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.autoIndent": "advanced"
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/grammar.test.cjs",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "vscode-textmate": "9.3.2",
+    "vscode-oniguruma": "2.0.1"
+  }
+}

@@ -24,9 +24,12 @@ class Diagnostic:
     sprite: str
     line: Optional[int] = None
     line_text: Optional[str] = None
+    source_path: Optional[str] = None
 
     def __str__(self) -> str:
         loc = f"Sprite '{self.sprite}'"
+        if self.source_path is not None:
+            loc += f" File '{self.source_path}'"
         if self.line is not None:
             loc += f" Line {self.line}"
         result = f"{self.level.value}: {self.message}: {loc}"
@@ -42,6 +45,7 @@ class DiagnosticContext:
     current_line: Optional[int] = None
     current_line_text: Optional[str] = None
     diagnostics: List[Diagnostic] = field(default_factory=list)
+    source_locations: dict[int, tuple[str, int]] = field(default_factory=dict)
 
     def set_location(self, line_number: Optional[int], line_text: Optional[str] = None) -> None:
         """Set the current line context for subsequent diagnostics."""
@@ -56,12 +60,15 @@ class DiagnosticContext:
         line_text: Optional[str] = None,
     ) -> None:
         """Add a diagnostic message."""
+        source_line = line if line is not None else self.current_line
+        location = self.source_locations.get(source_line)
         self.diagnostics.append(Diagnostic(
             level=level,
             message=message,
             sprite=self.sprite_name,
-            line=line if line is not None else self.current_line,
+            line=location[1] if location else source_line,
             line_text=line_text if line_text is not None else self.current_line_text,
+            source_path=location[0] if location else None,
         ))
 
     def error(self, message: str, line: Optional[int] = None, line_text: Optional[str] = None) -> None:

@@ -24,6 +24,7 @@ from .block_emitter import emit_blocks
 from .block_parser import parse_block_list, parse_line_to_node
 from .diagnostics import DiagnosticContext
 from .procedure_utils import build_procedure_call_pattern, is_space_separated_proccode
+from .source_includes import load_source
 from .string_utils import split_scripts
 from .utils import gen_id
 
@@ -74,6 +75,8 @@ def code_to_blocks(
     global_lists: Dict[str, str],
     broadcast_ids: Dict[str, str],
     diag_ctx: Optional[DiagnosticContext] = None,
+    *,
+    project_root: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Convert a scratchblocks text file to Scratch block JSON.
     
@@ -85,14 +88,18 @@ def code_to_blocks(
         global_lists: Dictionary mapping global list names to IDs.
         broadcast_ids: Dictionary mapping broadcast names to IDs.
         diag_ctx: Optional diagnostic context for error/warning collection.
+        project_root: Project directory containing the optional scripts folder.
+            Required when the source uses #include.
     
     Returns:
         A dictionary of block IDs to block definitions.
     """
     if not code_path or not code_path.strip() or not os.path.exists(code_path):
         return {}
-    with open(code_path, "r", encoding="utf-8") as handle:
-        content = handle.read()
+    source = load_source(code_path, project_root)
+    content = source.content
+    if diag_ctx is not None:
+        diag_ctx.source_locations = source.locations
 
     scripts = split_scripts(content)
     blocks: Dict[str, Dict[str, Any]] = {}

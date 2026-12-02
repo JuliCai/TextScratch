@@ -362,6 +362,7 @@ def convert_folder_to_sb3(input_dir: str, output_path: str) -> None:
         {},
         broadcast_ids,
         stage_diag,
+        project_root=input_dir,
     )
     diag_collector.add_context_diagnostics(stage_diag)
     collect_extensions_from_blocks(stage_blocks, extensions)
@@ -443,6 +444,7 @@ def convert_folder_to_sb3(input_dir: str, output_path: str) -> None:
                 stage_list_ids,
                 broadcast_ids,
                 sprite_diag,
+                project_root=input_dir,
             )
             diag_collector.add_context_diagnostics(sprite_diag)
             for name, vid in sprite_var_ids.items():
